@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apni Vidya - Student Assessment</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Syne:wght@800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF7800;
+            --primary-light: #FF9E4D;
+            --surface: #FFF5E8;
+            --dark: #1A1A2E;
+            --white: #FFFFFF;
+            --grey: #94A3B8;
+            --glass: rgba(255, 255, 255, 0.8);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--surface);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Responsive Container */
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background: var(--surface);
+            position: relative;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 640px;
+                min-height: 90vh;
+                height: auto;
+                border-radius: 24px;
+                margin: 20px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .app-container {
+                max-width: 1100px;
+                display: flex;
+                flex-direction: row;
+                height: 700px;
+                min-height: auto;
+                align-items: stretch;
+            }
+            .left-panel {
+                flex: 1;
+                background: linear-gradient(135deg, var(--primary), #FF5400);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 40px;
+                color: white;
+                position: relative;
+            }
+            .right-panel {
+                flex: 1.2;
+                overflow-y: auto;
+                padding: 40px;
+                background: var(--white);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+
+        /* Screen Transitions */
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 24px;
+            flex-direction: column;
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1, h2 {
+            font-family: 'Syne', sans-serif;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        h1 { font-size: 2.2rem; }
+        h2 { font-size: 1.8rem; }
+
+        p {
+            line-height: 1.6;
+            color: var(--dark);
+            opacity: 0.8;
+            margin-bottom: 24px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px 32px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px rgba(255, 120, 0, 0.3);
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 120, 0, 0.4);
+            background: var(--primary-light);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            box-shadow: none;
+        }
+
+        /* Mascot & Decorations */
+        .mascot-container {
+            position: relative;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .mascot {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute;
+            color: var(--primary);
+            animation: blink 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Desktop Left Panel Decorations */
+        .desktop-logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Multi-language Toggle */
+        .lang-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--glass);
+            padding: 5px;
+            border-radius: 20px;
+            display: flex;
+            gap: 5px;
+            backdrop-filter: blur(5px);
+            z-index: 100;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 5px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Additional Styles */
+        .form-group { margin-bottom: 20px; text-align: left; width: 100%; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+        input, select { 
+            width: 100%; padding: 16px; border-radius: 12px; 
+            border: 2px solid #E2E8F0; background: var(--white);
+            font-size: 1rem; transition: var(--transition);
+        }
+        input:focus { border-color: var(--primary); outline: none; }
+
+        /* Assessment UI */
+        .progress-container { margin-bottom: 30px; position: relative; }
+        .progress-bar-bg { height: 8px; background: #E2E8F0; border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: var(--transition); }
+        #progress-text { font-size: 0.8rem; font-weight: 600; display: block; margin-top: 5px; text-align: right; }
+
+        .ai-badge {
+            background: rgba(255, 120, 0, 0.1); color: var(--primary);
+            padding: 8px 16px; border-radius: 20px; font-weight: 800; font-size: 0.75rem;
+            margin-bottom: 20px; display: none; align-self: center;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        .question-card h3 { margin-bottom: 25px; min-height: 60px; font-size: 1.3rem; }
+        .options-grid { display: grid; gap: 12px; width: 100%; }
+        .option-btn {
+            border: 2px solid #E2E8F0; padding: 20px; border-radius: 16px;
+            cursor: pointer; text-align: left; font-weight: 600; transition: var(--transition);
+            background: var(--white);
+        }
+        .option-btn:hover { border-color: var(--primary-light); background: var(--surface); }
+        .option-btn.selected { border-color: var(--primary); background: rgba(255, 120, 0, 0.05); }
+
+        .nav-btns { display: flex; gap: 10px; margin-top: 30px; width: 100%; }
+
+        /* Loader */
+        .loader-circle {
+            width: 60px; height: 60px; border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 0 auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Report UI */
+        .report-header { margin-bottom: 24px; text-align: left; width: 100%; }
+        .personality-badge { 
+            background: var(--primary); color: white; display: inline-block;
+            padding: 4px 12px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        .highlight-card { 
+            background: var(--white); border-radius: 20px; padding: 20px; 
+            display: flex; gap: 20px; align-items: flex-start; margin-bottom: 30px;
+            border: 1px solid #E2E8F0; width: 100%;
+        }
+        .card-icon { font-size: 40px; background: var(--surface); padding: 15px; border-radius: 16px; }
+        .section-title { font-family: 'Syne'; text-transform: uppercase; font-size: 1rem; margin-bottom: 15px; width: 100%; text-align: left;}
+
+        .chart-container { display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px; width: 100%; }
+        .chart-row { display: flex; align-items: center; gap: 15px; }
+        .trait-label { width: 100px; font-size: 0.85rem; font-weight: 600; }
+        .bar-bg { flex: 1; height: 12px; background: #E2E8F0; border-radius: 6px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--primary); width: 0; transition: width 1s ease-out; }
+
+        .pills-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; width: 100%; }
+        .pill { background: var(--dark); color: white; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; }
+
+        /* Share UI */
+        .copy-box { 
+            background: #E2E8F0; padding: 15px; border-radius: 12px; display: flex; 
+            justify-content: space-between; align-items: center; margin: 20px 0; width: 100%;
+        }
+        .copy-btn { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .toast {
+            position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%);
+            background: #10B981; color: white; padding: 12px 24px; border-radius: 99px;
+            font-weight: 600; transition: all 0.3s ease; z-index: 1000;
+        }
+        .toast.show { bottom: 30px; }
+
+        /* Trait Visuals */
+        .trait-visuals { display: flex; justify-content: center; gap: 15px; margin-top: 30px; opacity: 0.5; width: 100%; }
+        .trait-icon { font-size: 24px; transition: var(--transition); }
+        .trait-icon.active { transform: scale(1.3); filter: drop-shadow(0 0 5px var(--primary)); opacity: 1; }
+
+        @media (max-width: 1023px) {
+            .left-panel { display: none; }
+            .right-panel { width: 100%; padding: 24px; }
+        }
+
+        /* Print Certificate Styling */
+        @media print {
+            body * { visibility: hidden; }
+            #screen-report, #screen-report * { visibility: visible; }
+            #screen-report { position: absolute; left: 0; top: 0; width: 100%; border: 5px solid var(--primary); padding: 50px; }
+            .btn, .nav-btns, .lang-toggle { display: none !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Desktop Left Panel -->
+        <div class="left-panel">
+            <div class="mascot-container">
+                <div class="mascot">📚</div>
+                <div class="sparkle" style="top: -10px; left: 0;">✦</div>
+                <div class="sparkle" style="top: 20px; right: -20px; animation-delay: 0.5s;">✦</div>
+                <div class="sparkle" style="bottom: 0; left: -30px; animation-delay: 1s;">✦</div>
+            </div>
+            <h2 class="desktop-logo">Apni Vidya</h2>
+            <p style="color: white; opacity: 0.9; text-align: center;">Unlock your child's true potential through assessment & career clarity.</p>
+        </div>
+
+        <!-- Right Panel Content -->
+        <div class="right-panel">
+            <div class="lang-toggle">
+                <button class="lang-btn active" onclick="setLang('en')">EN</button>
+                <button class="lang-btn" onclick="setLang('hi')">HI</button>
+            </div>
+
+            <!-- Screen 1: Landing -->
+            <div id="screen-landing" class="screen active">
+                <div class="mascot-container mobile-only">
+                    <div class="mascot">📚</div>
+                </div>
+                <h1 data-key="hero-title">Unlock Your Child's True Potential</h1>
+                <p data-key="hero-subtext">Skill development · Early talent discovery · Career clarity</p>
+                
+                <div class="benefits">
+                    <div class="benefit-card" style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: var(--surface); padding: 15px; border-radius: 16px;">
+                        <div class="benefit-icon" style="font-size: 24px;">🧠</div>
+                        <div class="benefit-text">
+                            <h4 data-key="benefit-1-title" style="font-size: 0.9rem; margin-bottom: 2px;">Personality Mapping</h4>
+                            <p data-key="benefit-1-desc" style="font-size: 0.8rem; margin-bottom: 0;">Understand how they think.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="nextScreen('details')" data-key="cta-get-started">Get Started →</button>
+            </div>
+
+            <!-- Screen 2: Basic Details -->
+            <div id="screen-details" class="screen">
+                <h2 data-key="details-title">About Your Child</h2>
+                <div class="form-group">
+                    <label data-key="label-name">Child's Name</label>
+                    <input type="text" id="input-name" placeholder="Enter name">
+                </div>
+                <div class="form-group">
+                    <label data-key="label-class">Age / Class</label>
+                    <select id="input-class">
+                        <option value="">Select Class</option>
+                        <option value="1">Class 1</option>
+                        <option value="2">Class 2</option>
+                        <option value="3">Class 3</option>
+                        <option value="4">Class 4</option>
+                        <option value="5">Class 5</option>
+                        <option value="6">Class 6</option>
+                        <option value="7">Class 7</option>
+                        <option value="8">Class 8</option>
+                        <option value="9">Class 9</option>
+                        <option value="10">Class 10</option>
+                        <option value="11">Class 11</option>
+                        <option value="12">Class 12</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-key="label-email">Parent Email</label>
+                    <input type="email" id="input-email" placeholder="example@email.com">
+                </div>
+                <button class="btn" onclick="startAssessment()" data-key="cta-start-test">Start Assessment →</button>
+            </div>
+
+            <!-- Screen 3: Assessment -->
+            <div id="screen-assessment" class="screen">
+                <div class="progress-container">
+                    <div class="progress-bar-bg"><div id="progress-bar" class="progress-bar-fill"></div></div>
+                    <span id="progress-text">Question 1 of 10</span>
+                </div>
+                
+                <div id="ai-badge" class="ai-badge">⚡ AI is analyzing...</div>
+
+                <div class="question-card">
+                    <h3 id="question-text">Loading question...</h3>
+                    <div id="options-container" class="options-grid">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+
+                <div class="nav-btns">
+                    <button id="btn-back" class="btn btn-outline" onclick="prevQuestion()" style="display:none;">Back</button>
+                    <button id="btn-next" class="btn" onclick="nextQuestion()">Next</button>
+                </div>
+
+                <div class="trait-visuals">
+                    <div class="trait-icon" title="Creative">🎨</div>
+                    <div class="trait-icon" title="Analytical">🔬</div>
+                    <div class="trait-icon" title="Social">🤝</div>
+                    <div class="trait-icon" title="Leadership">👑</div>
+                    <div class="trait-icon" title="Technical">⚙️</div>
+                </div>
+            </div>
+
+            <!-- Screen 4: Processing -->
+            <div id="screen-loader" class="screen" style="background: var(--dark); color: white; text-align: center; justify-content: center;">
+                <div class="loader-circle"></div>
+                <h3 id="loader-text" style="font-family: 'Syne'; margin-top: 20px;">Analyzing...</h3>
+            </div>
+
+            <!-- Screen 5: Report Dashboard -->
+            <div id="screen-report" class="screen">
+                <div class="report-header">
+                    <h2 id="report-name">Report</h2>
+                    <div class="personality-badge" id="personality-label">Result</div>
+                </div>
+
+                <div class="highlight-card">
+                    <div class="card-icon" id="personality-icon">✨</div>
+                    <div class="card-content">
+                        <h4 id="personality-title" style="margin-bottom: 5px;">Type</h4>
+                        <p id="personality-desc" style="font-size: 0.9rem; margin-bottom: 0;">Description goes here.</p>
+                    </div>
+                </div>
+
+                <div class="section-title">Top Strengths</div>
+                <div id="strengths-chart" class="chart-container">
+                    <!-- Chart bars injected here -->
+                </div>
+
+                <div class="section-title">Career Directions</div>
+                <div id="careers-container" class="pills-container">
+                    <!-- Pills injected here -->
+                </div>
+
+                <button class="btn" onclick="nextScreen('share')">Share Report ↗</button>
+                <button class="btn btn-outline" style="margin-top: 10px;" onclick="window.print()">Print Certificate 🏆</button>
+            </div>
+
+            <!-- Screen 6: Share -->
+            <div id="screen-share" class="screen" style="text-align: center; justify-content: center;">
+                <div class="mascot" style="font-size: 100px;">🎉</div>
+                <h2 style="margin-top: 20px;">Great Job!</h2>
+                <p>Your assessment is complete. Share your unique potential with the world.</p>
+                <div class="copy-box">
+                    <span id="share-url" style="font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">https://apnividya.in/report/XV7R2K</span>
+                    <button class="copy-btn" onclick="copyLink()">Copy</button>
+                </div>
+                <div id="toast" class="toast">Link copied!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+        const translations = {
+            en: {
+                "hero-title": "Unlock Your Child's True Potential",
+                "hero-subtext": "Skill development · Early talent discovery · Career clarity",
+                "cta-get-started": "Get Started →",
+                "benefit-1-title": "Personality Mapping",
+                "benefit-1-desc": "Understand how they think.",
+                "details-title": "About Your Child",
+                "label-name": "Child's Name",
+                "label-class": "Age / Class",
+                "label-email": "Parent Email",
+                "cta-start-test": "Start Assessment →"
+            },
+            hi: {
+                "hero-title": "अपने बच्चे की असली क्षमता को पहचानें",
+                "hero-subtext": "कौशल विकास · प्रारंभिक प्रतिभा खोज · करियर स्पष्टता",
+                "cta-get-started": "शुरू करें →",
+                "benefit-1-title": "व्यक्तित्व मानचित्रण",
+                "benefit-1-desc": "समझें कि वे कैसे सोचते हैं।",
+                "details-title": "आपके बच्चे के बारे में",
+                "label-name": "बच्चे का नाम",
+                "label-class": "आयु / कक्षा",
+                "label-email": "माता-पिता का ईमेल",
+                "cta-start-test": "आकलन शुरू करें →"
+            }
+        };
+
+        const questions = [
+            { q: "If you had a magic box that could make anything, what's the first thing you'd create?", options: ["A robot assistant", "A portal to a fantasy world", "A community garden", "A rocket ship"], cats: ["Technical", "Creative", "Social", "Leadership"] },
+            { q: "Do you enjoy drawing or making things with your hands without instructions?", options: ["Always!", "Sometimes", "Only with a kit", "I prefer puzzles"], cats: ["Creative", "Creative", "Technical", "Analytical"] },
+            { q: "Do you like puzzles where you have to find the pattern or a missing piece?", options: ["I love them!", "They are okay", "I prefer reading", "I like math instead"], cats: ["Analytical", "Analytical", "Social", "Analytical"] },
+            { q: "Would you rather: A) Read a mystery book B) Read a comic book?", options: ["Mystery (Analyze)", "Comic (Art/Visual)", "Non-fiction (Facts)", "Biography (Leaders)"], cats: ["Analytical", "Creative", "Technical", "Leadership"] },
+            { q: "What do you do if you see a friend sitting alone and looking sad?", options: ["Go talk to them", "Tell a teacher/parent", "Bring them a toy", "Give them space but keep watch"], cats: ["Social", "Leadership", "Social", "Analytical"] },
+            { q: "Do you like working in a group or playing by yourself?", options: ["Group is better!", "Sometimes both", "I prefer solo focus", "I like to lead the group"], cats: ["Social", "Social", "Technical", "Leadership"] },
+            { q: "If your group is stuck on a problem, do you usually suggest a new plan?", options: ["Yes, immediately", "Wait for someone else", "Help research the fix", "Encourage everyone"], cats: ["Leadership", "Social", "Technical", "Social"] },
+            { q: "Do you feel comfortable speaking in front of your class?", options: ["Very comfortable", "A little nervous", "Not at all", "I'd rather show my work"], cats: ["Leadership", "Social", "Technical", "Creative"] },
+            { q: "Do you like playing with gadgets or electronic toys?", options: ["Obsessed with them", "They're fun", "I prefer sports", "I like board games"], cats: ["Technical", "Technical", "Leadership", "Analytical"] },
+            { q: "Are you curious about how the internet or robots work?", options: ["Yes, I want to build one", "A little bit", "I care more about nature", "I like history"], cats: ["Technical", "Analytical", "Creative", "Leadership"] }
+        ];
+
+        let currentQ = 0;
+        let userAnswers = [];
+        let childName = "";
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.toLowerCase() === lang);
+            });
+            updateTexts();
+        }
+
+        function updateTexts() {
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+        }
+
+        function nextScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const screen = document.getElementById(`screen-${screenId}`);
+            if (screen) screen.classList.add('active');
+        }
+
+        function startAssessment() {
+            childName = document.getElementById('input-name').value || "Friend";
+            const email = document.getElementById('input-email').value;
+            if (!email.includes('@')) { alert("Please enter a valid email"); return; }
+            nextScreen('assessment');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const container = document.getElementById('options-container');
+            const qObj = questions[currentQ];
+            document.getElementById('question-text').innerText = qObj.q;
+            document.getElementById('progress-text').innerText = `Question ${currentQ + 1} of ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+            
+            container.innerHTML = "";
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = `option-btn ${userAnswers[currentQ] === idx ? 'selected' : ''}`;
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(idx);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('btn-back').style.display = currentQ > 0 ? 'inline-block' : 'none';
+            document.getElementById('btn-next').innerText = currentQ === questions.length - 1 ? 'Submit Test' : 'Next';
+            
+            if (currentQ >= 3) document.getElementById('ai-badge').style.display = 'block';
+
+            document.querySelectorAll('.trait-icon').forEach(icon => {
+                const cat = qObj.cats[0];
+                icon.classList.toggle('active', icon.title === cat);
+            });
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentQ] = idx;
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQ] === undefined) { alert("Please select an option!"); return; }
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                loadQuestion();
+            } else {
+                generateReport();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQ > 0) {
+                currentQ--;
+                loadQuestion();
+            }
+        }
+
+        function generateReport() {
+            nextScreen('loader');
+            const statuses = ["Analyzing personality...", "Mapping your strengths...", "Discovering career paths...", "Building your report..."];
+            let sIdx = 0;
+            const interval = setInterval(() => {
+                document.getElementById('loader-text').innerText = statuses[sIdx++];
+                if (sIdx >= statuses.length) clearInterval(interval);
+            }, 800);
+
+            setTimeout(() => {
+                renderReport();
+                nextScreen('report');
+            }, 3500);
+        }
+
+        function renderReport() {
+            const scores = { Creative: 0, Analytical: 0, Social: 0, Leadership: 0, Technical: 0 };
+            userAnswers.forEach((ansIdx, qIdx) => {
+                const cat = questions[qIdx].cats[ansIdx];
+                scores[cat]++;
+            });
+
+            const topCat = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            
+            const profiles = {
+                Creative: { label: "Creative Dreamer", icon: "🎨", desc: "Your imagination knows no bounds. You see beauty and possibility where others see the ordinary.", careers: ["Graphic Designer", "Architect", "Artist", "Writer", "Game Designer"] },
+                Analytical: { label: "Analytical Innovator", icon: "🔬", desc: "You have a natural gift for logic and patterns. You love uncovering the 'why' behind everything.", careers: ["Scientist", "Data Analyst", "Detective", "Researcher", "Mathematician"] },
+                Social: { label: "Empathetic Helper", icon: "🤝", desc: "You have a big heart and understand people deeply. Your superpower is kindness and communication.", careers: ["Social Worker", "Teacher", "Doctor", "Human Resources", "Psychologist"] },
+                Leadership: { label: "Natural Leader", icon: "👑", desc: "You inspire others with your confidence and vision. You are born to guide teams toward success.", careers: ["Project Manager", "Entrepreneur", "Politician", "CEO", "Event Planner"] },
+                Technical: { label: "Technical Builder", icon: "⚙️", desc: "You speak the language of machines and logic. You love building and fixing the future.", careers: ["Software Engineer", "Robotics Specialist", "Mechanical Engineer", "Pilot", "IT Expert"] }
+            };
+
+            const profile = profiles[topCat];
+            document.getElementById('report-name').innerText = `${childName}'s Report`;
+            document.getElementById('personality-label').innerText = profile.label;
+            document.getElementById('personality-icon').innerText = profile.icon;
+            document.getElementById('personality-title').innerText = profile.label;
+            document.getElementById('personality-desc').innerText = profile.desc;
+
+            const chart = document.getElementById('strengths-chart');
+            chart.innerHTML = "";
+            Object.entries(scores).forEach(([trait, val]) => {
+                const row = document.createElement('div');
+                row.className = 'chart-row';
+                const percentage = (val / 4) * 100; // Normalized max
+                row.innerHTML = `<div class="trait-label">${trait}</div><div class="bar-bg"><div class="bar-fill" style="width: ${Math.min(percentage, 100)}%"></div></div>`;
+                chart.appendChild(row);
+            });
+
+            const pContainer = document.getElementById('careers-container');
+            pContainer.innerHTML = "";
+            profile.careers.forEach(c => {
+                const p = document.createElement('div');
+                p.className = 'pill';
+                p.innerText = c;
+                pContainer.appendChild(p);
+            });
+        }
+
+        function copyLink() {
+            navigator.clipboard.writeText(document.getElementById('share-url').innerText);
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        
+        updateTexts();
+    </script>
+</body>
+</html>
